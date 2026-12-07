@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>باحث تلغرام | Telegram Finder</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1422;--panel:#151f30;--panel2:#1d2a3e;--text:#eef4ff;--muted:#9eafc8;--accent:#43c6a5;--line:#2b3a50}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2b43,var(--bg) 55%);color:var(--text);font:16px system-ui,"Segoe UI",sans-serif}
+header{padding:30px 18px 22px;text-align:center}h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px)}header p{color:var(--muted);margin:0}
+main{max-width:1000px;margin:auto;padding:0 14px 40px}.searchbox,.filters,.toolbar,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.searchbox{padding:14px;display:flex;gap:9px}.searchbox input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px;font:inherit}
+button,select{font:inherit;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);padding:10px 13px;cursor:pointer}button.primary{background:var(--accent);color:#09231d;border:0;font-weight:700}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px;margin:12px 0}.filters label{display:grid;gap:5px;color:var(--muted);font-size:13px}.filters select{width:100%}
+.toolbar{padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.card{padding:16px;display:flex;flex-direction:column;gap:10px}.card h2{font-size:19px;margin:0}.meta{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:12px;color:#bcefe1;background:#183c38;padding:4px 9px;border-radius:20px}.desc{color:var(--muted);line-height:1.65;margin:0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}.actions button{flex:1}
+.note,.empty{padding:15px;background:#202c40;border-radius:14px;color:var(--muted);line-height:1.6;margin:12px 0}.empty{text-align:center;grid-column:1/-1}.foot{text-align:center;color:var(--muted);font-size:13px;padding:22px}
+@media(max-width:620px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.searchbox{flex-wrap:wrap}.searchbox input{flex-basis:100%}}
+</style></head>
+<body>
+<header><h1>🔎 باحث تلغرام</h1><p>Telegram Finder · اكتشف القنوات والمجموعات والبوتات العامة</p></header>
+<main>
+<div class="searchbox"><input id="q" placeholder="ابحث عن موضوع، اسم قناة أو كلمة…" aria-label="عبارة البحث"><button class="primary" id="search">بحث</button></div>
+<div class="filters">
+<label>النوع<select id="type"><option value="">الكل</option><option>قناة</option><option>مجموعة</option><option>بوت</option></select></label>
+<label>اللغة<select id="lang"><option value="">كل اللغات</option><option>العربية</option><option>الإنجليزية</option></select></label>
+<label>التصنيف<select id="cat"><option value="">كل التصنيفات</option><option>تقنية</option><option>تعليم</option><option>كتب</option></select></label>
+<label>الحد الأدنى للأعضاء<select id="members"><option value="0">أي عدد</option><option value="1000">1,000+</option><option value="10000">10,000+</option><option value="50000">50,000+</option></select></label>
+</div>
+<div class="toolbar"><span id="count">0 نتيجة</span><div><button id="favorites">★ المفضلة</button> <button id="export">تصدير JSON</button> <button id="import">استيراد</button><input type="file" id="file" accept=".json,application/json" hidden></div></div>
+<div class="note">نسخة أولية مستقلة بلا خادم أو اتصال تلقائي بتلغرام. بيانات العرض أدناه أمثلة تجريبية وليست فهرسًا حيًا أو أعداد مشتركين موثقة. استورد ملف JSON خاصًا بك لإضافة بيانات موثوقة.</div>
+<section class="results" id="results"></section>
+<div class="foot">يعمل محليًا في متصفحك · لا يجمع بيانات البحث ولا يرسلها إلى جهة خارجية</div>
+</main>
+<script>
+const demo=[
+{id:"sample1",name:"مجتمع البرمجة",type:"قناة",category:"تقنية",language:"العربية",members:0,description:"مثال توضيحي لقناة محتوى برمجي. أضف رابطها الصحيح عند استيراد بياناتك.",url:"https://t.me/"},
+{id:"sample2",name:"تعلم وتطوير",type:"مجموعة",category:"تعليم",language:"العربية",members:0,description:"مثال تجريبي لمجموعة تعليمية عامة.",url:"https://t.me/"},
+{id:"sample3",name:"مكتبة رقمية",type:"قناة",category:"كتب",language:"العربية",members:0,description:"مثال لعنصر في تصنيف الكتب، وليس توصية أو رابط قناة مثبت.",url:"https://t.me/"},
+{id:"sample4",name:"Developer Helper",type:"بوت",category:"تقنية",language:"الإنجليزية",members:0,description:"مثال تجريبي لبوت؛ تحقق من اسم المستخدم والرابط قبل الاستخدام.",url:"https://t.me/"}];
+let data=[...demo],fav=new Set(),showFav=false;
+const $=id=>document.getElementById(id);
+function norm(s){return String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ـ/g,"").trim()}
+function render(){let q=norm($("q").value),t=$("type").value,l=$("lang").value,c=$("cat").value,m=+$("members").value;
+let list=data.filter(x=>(!q||norm([x.name,x.description,x.category,x.language].join(" ")).includes(q))&&(!t||x.type===t)&&(!l||x.language===l)&&(!c||x.category===c)&&(+x.members||0)>=m&&(!showFav||fav.has(x.id)));
+$("count").textContent=list.length+" نتيجة";
+$("results").innerHTML=list.length?list.map(x=>'<article class="card"><h2>'+esc(x.name)+'</h2><div class="meta"><span class="tag">'+esc(x.type)+'</span><span class="tag">'+esc(x.category||"غير مصنف")+'</span><span class="tag">'+esc(x.language||"غير محدد")+'</span></div><p class="desc">'+esc(x.description||"لا يوجد وصف")+'</p><small style="color:var(--muted)">الأعضاء: '+(+x.members||"غير متاح")+'</small><div class="actions"><button onclick="openLink(\''+escAttr(x.url)+'\')">فتح تلغرام</button><button onclick="copyLink(\''+escAttr(x.url)+'\')">نسخ الرابط</button><button onclick="toggleFav(\''+escAttr(x.id)+'\')">'+(fav.has(x.id)?"★":"☆")+'</button></div></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة. جرّب عبارة أخرى أو أضف بيانات من ملف JSON.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escAttr(s){return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+function openLink(url){if(/^https:\/\/t\.me\/[a-zA-Z0-9_]+/.test(url))window.open(url,"_blank","noopener");else alert("الرابط غير صالح أو غير مكتمل. أضف رابط t.me الصحيح في بيانات العنصر.");}
+async function copyLink(url){try{await navigator.clipboard.writeText(url);alert("تم نسخ الرابط")}catch(e){prompt("انسخ الرابط:",url)}}
+function toggleFav(id){fav.has(id)?fav.delete(id):fav.add(id);render()}
+["q","type","lang","cat","members"].forEach(id=>$(id).addEventListener("input",render));$("search").onclick=render;$("favorites").onclick=()=>{showFav=!showFav;$("favorites").textContent=showFav?"عرض الكل":"★ المفضلة";render()};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="telegram-finder-data.json";a.click();URL.revokeObjectURL(a.href)};
+$("import").onclick=()=>$("file").click();$("file").onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v))throw 0;data=v.map((x,i)=>({...x,id:String(x.id||"import"+i)}));showFav=false;render();alert("تم استيراد "+data.length+" عنصر")}catch(e){alert("ملف JSON غير صحيح. المطلوب قائمة من العناصر.")}};
+render();
+</script></body></html>
